@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Data Analyst</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+      :root {
+        --bg: #f5efe6;
+        --panel: #fffaf4;
+        --ink: #15211f;
+        --accent: #006d5b;
+        --accent-soft: #d9efe9;
+        --border: #d7c9b9;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, #fff6da, transparent 28%),
+          linear-gradient(180deg, #f2e6d7 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+      .shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      .hero {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .eyebrow {
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 12px;
+        color: var(--accent);
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 56px);
+        line-height: 0.96;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: color-mix(in srgb, var(--panel) 92%, white);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 14px 38px rgba(21, 33, 31, 0.07);
+      }
+      label, input, textarea, button {
+        display: block;
+        width: 100%;
+      }
+      input, textarea {
+        margin-top: 8px;
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #fff;
+        font: inherit;
+      }
+      button {
+        padding: 12px 14px;
+        border-radius: 999px;
+        border: none;
+        background: var(--accent);
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #11211d;
+        color: #f3f3f3;
+        padding: 14px;
+        border-radius: 12px;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th, td {
+        border-bottom: 1px solid var(--border);
+        padding: 8px;
+        text-align: left;
+      }
+      .muted { color: #566661; }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow">Flask MVP</div>
+        <h1>Talk to your dataset and get safe code-backed analysis.</h1>
+        <p class="muted">Upload CSV or Excel, ask a question, and inspect the generated code, tables, and charts.</p>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h2>1. Upload Dataset</h2>
+          <form id="upload-form">
+            <label for="dataset-file">Dataset file</label>
+            <input id="dataset-file" name="file" type="file" accept=".csv,.xls,.xlsx" required>
+            <button type="submit">Upload</button>
+          </form>
+          <div id="upload-status" class="muted"></div>
+          <pre id="profile-output" class="hidden"></pre>
+        </div>
+
+        <div class="card">
+          <h2>2. Ask A Question</h2>
+          <form id="query-form">
+            <label for="question">Question</label>
+            <textarea id="question" rows="6" placeholder="Show total revenue by region as a bar chart" required></textarea>
+            <button type="submit">Run analysis</button>
+          </form>
+          <div id="query-status" class="muted"></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 18px;">
+        <h2>Analysis Result</h2>
+        <p id="summary" class="muted">No analysis has been run yet.</p>
+        <div id="chart"></div>
+        <div id="table-wrapper"></div>
+        <pre id="generated-code" class="hidden"></pre>
+      </section>
+    </main>
+
+    <script>
+      let activeDatasetId = null;
+
+      function renderTable(tableData) {
+        if (!tableData) return "";
+        const headers = tableData.columns.map((name) => `<th>${name}</th>`).join("");
+        const rows = tableData.rows.map((row) => {
+          const cells = tableData.columns.map((column) => `<td>${row[column] ?? ""}</td>`).join("");
+          return `<tr>${cells}</tr>`;
+        }).join("");
+        return `<table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      document.getElementById("upload-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = document.getElementById("upload-status");
+        const fileInput = document.getElementById("dataset-file");
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+        status.textContent = "Uploading and profiling...";
+
+        const response = await fetch("/api/upload", { method: "POST", body: formData });
+        const payload = await response.json();
+        if (!response.ok) {
+          status.textContent = payload.error || "Upload failed.";
+          return;
+        }
+
+        activeDatasetId = payload.dataset_id;
+        status.textContent = `Dataset ready: ${activeDatasetId}`;
+        const output = document.getElementById("profile-output");
+        output.classList.remove("hidden");
+        output.textContent = JSON.stringify(payload.profile, null, 2);
+      });
+
+      document.getElementById("query-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const status = document.getElementById("query-status");
+        const summary = document.getElementById("summary");
+        const chart = document.getElementById("chart");
+        const tableWrapper = document.getElementById("table-wrapper");
+        const generatedCode = document.getElementById("generated-code");
+
+        if (!activeDatasetId) {
+          status.textContent = "Upload a dataset first.";
+          return;
+        }
+
+        status.textContent = "Running analysis...";
+        chart.innerHTML = "";
+        tableWrapper.innerHTML = "";
+        generatedCode.classList.add("hidden");
+
+        const response = await fetch("/api/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dataset_id: activeDatasetId,
+            question: document.getElementById("question").value
+          })
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          status.textContent = payload.error || "Query failed.";
+          if (payload.generated_code) {
+            generatedCode.classList.remove("hidden");
+            generatedCode.textContent = payload.generated_code;
+          }
+          return;
+        }
+
+        status.textContent = "Analysis complete.";
+        summary.textContent = payload.summary;
+        if (payload.chart_data) {
+          Plotly.newPlot(chart, payload.chart_data.data, payload.chart_data.layout || {});
+        }
+        if (payload.table_data) {
+          tableWrapper.innerHTML = renderTable(payload.table_data);
+        }
+        if (payload.generated_code) {
+          generatedCode.classList.remove("hidden");
+          generatedCode.textContent = payload.generated_code;
+        }
+      });
+    </script>
+  </body>
+</html>
