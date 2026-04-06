@@ -3,225 +3,575 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AI-powered Data Analyst">
     <title>AI Data Analyst</title>
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
       :root {
-        --bg: #f5efe6;
-        --panel: #fffaf4;
-        --ink: #15211f;
-        --accent: #006d5b;
-        --accent-soft: #d9efe9;
-        --border: #d7c9b9;
+        --bg: #09090b;
+        --panel: rgba(255, 255, 255, 0.03);
+        --panel-hover: rgba(255, 255, 255, 0.06);
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent: #8b5cf6;
+        --accent-hover: #7c3aed;
+        --border: rgba(255, 255, 255, 0.1);
+        --error: #ef4444;
+        --success: #10b981;
       }
-      * { box-sizing: border-box; }
+      
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      
       body {
-        margin: 0;
-        font-family: Georgia, "Times New Roman", serif;
-        background:
-          radial-gradient(circle at top left, #fff6da, transparent 28%),
-          linear-gradient(180deg, #f2e6d7 0%, var(--bg) 100%);
-        color: var(--ink);
+        font-family: 'Outfit', sans-serif;
+        background-color: var(--bg);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
       }
-      .shell {
-        max-width: 1100px;
+      
+      /* Dynamic Background Elements */
+      body::before, body::after {
+        content: '';
+        position: fixed;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        filter: blur(150px);
+        z-index: -1;
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      
+      body::before {
+        top: -200px;
+        left: -100px;
+        background: radial-gradient(circle, #8b5cf6, transparent);
+      }
+      
+      body::after {
+        bottom: -200px;
+        right: -100px;
+        background: radial-gradient(circle, #0ea5e9, transparent);
+      }
+
+      .container {
+        max-width: 1200px;
         margin: 0 auto;
-        padding: 32px 20px 48px;
+        padding: 40px 24px;
       }
-      .hero {
-        display: grid;
-        gap: 10px;
-        margin-bottom: 24px;
+
+      header {
+        text-align: center;
+        margin-bottom: 60px;
+        animation: fadeInDown 0.8s ease-out;
       }
-      .eyebrow {
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        font-size: 12px;
-        color: var(--accent);
-      }
+
       h1 {
-        margin: 0;
-        font-size: clamp(32px, 5vw, 56px);
-        line-height: 0.96;
+        font-size: clamp(36px, 5vw, 64px);
+        font-weight: 700;
+        letter-spacing: -1px;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 16px;
       }
+
+      .subtitle {
+        font-size: 1.125rem;
+        color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
       }
-      .card {
-        background: color-mix(in srgb, var(--panel) 92%, white);
+
+      .glass-card {
+        background: var(--panel);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 18px;
-        box-shadow: 0 14px 38px rgba(21, 33, 31, 0.07);
+        border-radius: 24px;
+        padding: 32px;
+        transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+        animation: fadeInUp 0.8s ease-out;
       }
-      label, input, textarea, button {
+
+      .glass-card:hover {
+        background: var(--panel-hover);
+        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-4px);
+      }
+
+      h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .step-badge {
+        background: rgba(139, 92, 246, 0.2);
+        color: #c4b5fd;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+
+      label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+      }
+
+      input[type="file"] {
         display: block;
         width: 100%;
-      }
-      input, textarea {
-        margin-top: 8px;
-        margin-bottom: 14px;
-        padding: 12px 14px;
+        padding: 12px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px dashed var(--border);
         border-radius: 12px;
-        border: 1px solid var(--border);
-        background: #fff;
-        font: inherit;
+        color: var(--text-primary);
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.3s ease;
       }
+
+      input[type="file"]:hover {
+        border-color: var(--accent);
+      }
+      
+      input[type="file"]::file-selector-button {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--text-primary);
+        padding: 8px 16px;
+        border-radius: 8px;
+        margin-right: 16px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+
+      input[type="file"]::file-selector-button:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      textarea {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 1rem;
+        resize: vertical;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+      }
+
       button {
-        padding: 12px 14px;
-        border-radius: 999px;
-        border: none;
-        background: var(--accent);
+        display: block;
+        width: 100%;
+        padding: 14px 24px;
+        margin-top: 24px;
+        background: linear-gradient(135deg, var(--accent), #6366f1);
         color: white;
-        font: inherit;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: opacity 0.3s ease, transform 0.2s ease;
+      }
+
+      button:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+      
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status {
+        margin-top: 16px;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 24px;
+      }
+
+      .status.error { color: var(--error); }
+      .status.success { color: var(--success); }
+      .status.loading { color: var(--text-secondary); }
+
+      .loader {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255,255,255,0.2);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+      }
+
+      /* Results Section */
+      .results-card {
+        margin-top: 16px;
+      }
+
+      #summary {
+        font-size: 1.125rem;
+        color: var(--text-primary);
+        margin-bottom: 24px;
+        background: rgba(139, 92, 246, 0.05);
+        padding: 20px;
+        border-radius: 12px;
+        border-left: 4px solid var(--accent);
+      }
+
+      /* Code toggle */
+      .code-toggle {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        width: auto;
+        padding: 8px 16px;
+        font-size: 0.875rem;
+        border-radius: 8px;
+        margin: 24px 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
         cursor: pointer;
       }
-      pre {
-        white-space: pre-wrap;
-        word-break: break-word;
-        background: #11211d;
-        color: #f3f3f3;
-        padding: 14px;
-        border-radius: 12px;
-        overflow-x: auto;
+      
+      .code-toggle:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
       }
+
+      pre {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        font-size: 0.875rem;
+        color: #e2e8f0;
+      }
+
+      .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 24px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
       table {
         width: 100%;
         border-collapse: collapse;
+        background: rgba(0, 0, 0, 0.2);
       }
+
       th, td {
-        border-bottom: 1px solid var(--border);
-        padding: 8px;
+        padding: 12px 16px;
         text-align: left;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.875rem;
       }
-      .muted { color: #566661; }
-      .hidden { display: none; }
+
+      th {
+        background: rgba(255, 255, 255, 0.05);
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+      
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      
+      #chart {
+        width: 100%;
+        min-height: 400px;
+        background: rgba(0,0,0,0.2);
+        border-radius: 12px;
+        margin-top: 24px;
+        overflow: hidden;
+      }
+
+      .hidden { display: none !important; }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      
+      @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Scrollbar Styling */
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: var(--bg); }
+      ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+      /* Plotly Dark Mode Adjustments */
+      .js-plotly-plot .plotly .main-svg {
+        background: transparent !important;
+      }
     </style>
   </head>
   <body>
-    <main class="shell">
-      <section class="hero">
-        <div class="eyebrow">Flask MVP</div>
-        <h1>Talk to your dataset and get safe code-backed analysis.</h1>
-        <p class="muted">Upload CSV or Excel, ask a question, and inspect the generated code, tables, and charts.</p>
-      </section>
+    <div class="container">
+      <header>
+        <h1>Data Intelligence Hub</h1>
+        <p class="subtitle">Upload your dataset, ask complex questions, and receive dynamic insights, tables, and charts instantly.</p>
+      </header>
 
       <section class="grid">
-        <div class="card">
-          <h2>1. Upload Dataset</h2>
+        <div class="glass-card">
+          <h2><span class="step-badge">1</span> Upload Dataset</h2>
           <form id="upload-form">
-            <label for="dataset-file">Dataset file</label>
+            <label for="dataset-file">Select CSV or Excel file</label>
             <input id="dataset-file" name="file" type="file" accept=".csv,.xls,.xlsx" required>
-            <button type="submit">Upload</button>
+            <button type="submit" id="upload-btn">Upload & Analyze</button>
           </form>
-          <div id="upload-status" class="muted"></div>
-          <pre id="profile-output" class="hidden"></pre>
+          <div id="upload-status" class="status"></div>
         </div>
 
-        <div class="card">
-          <h2>2. Ask A Question</h2>
+        <div class="glass-card">
+          <h2><span class="step-badge">2</span> Ask Question</h2>
           <form id="query-form">
-            <label for="question">Question</label>
-            <textarea id="question" rows="6" placeholder="Show total revenue by region as a bar chart" required></textarea>
-            <button type="submit">Run analysis</button>
+            <label for="question">What would you like to know?</label>
+            <textarea id="question" rows="4" placeholder="e.g., Show me the total revenue by region as a bar chart..." required></textarea>
+            <button type="submit" id="query-btn" disabled>Run Analysis</button>
           </form>
-          <div id="query-status" class="muted"></div>
+          <div id="query-status" class="status"></div>
         </div>
       </section>
 
-      <section class="card" style="margin-top: 18px;">
-        <h2>Analysis Result</h2>
-        <p id="summary" class="muted">No analysis has been run yet.</p>
-        <div id="chart"></div>
+      <section id="result-section" class="glass-card results-card hidden">
+        <h2>Analysis Results</h2>
+        <div id="summary" class="hidden"></div>
+        <div id="chart-wrapper" class="hidden">
+           <div id="chart"></div>
+        </div>
         <div id="table-wrapper"></div>
+        
+        <button id="toggle-code-btn" class="code-toggle hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          View Generated Code
+        </button>
         <pre id="generated-code" class="hidden"></pre>
       </section>
-    </main>
+    </div>
 
     <script>
       let activeDatasetId = null;
 
       function renderTable(tableData) {
-        if (!tableData) return "";
+        if (!tableData || !tableData.columns || !tableData.rows || tableData.columns.length === 0) return "";
         const headers = tableData.columns.map((name) => `<th>${name}</th>`).join("");
         const rows = tableData.rows.map((row) => {
-          const cells = tableData.columns.map((column) => `<td>${row[column] ?? ""}</td>`).join("");
+          const cells = tableData.columns.map((column) => `<td>${row[column] !== null && row[column] !== undefined ? row[column] : ""}</td>`).join("");
           return `<tr>${cells}</tr>`;
         }).join("");
-        return `<table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+        return `<div class="table-responsive"><table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
+      }
+
+      function applyPlotlyDarkTheme(layout) {
+        const darkTheme = {
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)',
+          font: { color: '#f8fafc', family: 'Outfit, sans-serif' },
+          xaxis: { gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.2)' },
+          yaxis: { gridcolor: 'rgba(255,255,255,0.1)', zerolinecolor: 'rgba(255,255,255,0.2)' }
+        };
+        return { ...layout, ...darkTheme };
       }
 
       document.getElementById("upload-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const status = document.getElementById("upload-status");
         const fileInput = document.getElementById("dataset-file");
+        const uploadBtn = document.getElementById("upload-btn");
+        const queryBtn = document.getElementById("query-btn");
+        
+        if (!fileInput.files.length) return;
+
         const formData = new FormData();
         formData.append("file", fileInput.files[0]);
-        status.textContent = "Uploading and profiling...";
+        
+        status.className = "status loading";
+        status.innerHTML = "<span class='loader'></span> Uploading and processing...";
+        uploadBtn.disabled = true;
 
-        const response = await fetch("/api/upload", { method: "POST", body: formData });
-        const payload = await response.json();
-        if (!response.ok) {
-          status.textContent = payload.error || "Upload failed.";
-          return;
+        try {
+          const response = await fetch("/api/upload", { method: "POST", body: formData });
+          const payload = await response.json();
+          
+          if (!response.ok) {
+            status.className = "status error";
+            status.textContent = payload.error || "Upload failed.";
+            uploadBtn.disabled = false;
+            return;
+          }
+
+          activeDatasetId = payload.dataset_id;
+          status.className = "status success";
+          status.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Dataset ready for analysis`;
+          queryBtn.disabled = false;
+        } catch (error) {
+          status.className = "status error";
+          status.textContent = "Network error occurred.";
+        } finally {
+          uploadBtn.disabled = false;
         }
-
-        activeDatasetId = payload.dataset_id;
-        status.textContent = `Dataset ready: ${activeDatasetId}`;
-        const output = document.getElementById("profile-output");
-        output.classList.remove("hidden");
-        output.textContent = JSON.stringify(payload.profile, null, 2);
       });
 
       document.getElementById("query-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const status = document.getElementById("query-status");
+        const queryBtn = document.getElementById("query-btn");
+        const resultSection = document.getElementById("result-section");
         const summary = document.getElementById("summary");
+        const chartWrapper = document.getElementById("chart-wrapper");
         const chart = document.getElementById("chart");
         const tableWrapper = document.getElementById("table-wrapper");
         const generatedCode = document.getElementById("generated-code");
+        const toggleCodeBtn = document.getElementById("toggle-code-btn");
+        const questionInput = document.getElementById("question");
 
         if (!activeDatasetId) {
-          status.textContent = "Upload a dataset first.";
+          status.className = "status error";
+          status.textContent = "Please upload a dataset first.";
           return;
         }
 
-        status.textContent = "Running analysis...";
+        const questionValue = questionInput.value.trim();
+        if(!questionValue) return;
+
+        status.className = "status loading";
+        status.innerHTML = "<span class='loader'></span> Analyzing data...";
+        queryBtn.disabled = true;
+        
+        // Reset results area
+        resultSection.classList.add("hidden");
+        summary.classList.add("hidden");
+        chartWrapper.classList.add("hidden");
         chart.innerHTML = "";
         tableWrapper.innerHTML = "";
         generatedCode.classList.add("hidden");
+        toggleCodeBtn.classList.add("hidden");
+        generatedCode.textContent = "";
 
-        const response = await fetch("/api/query", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            dataset_id: activeDatasetId,
-            question: document.getElementById("question").value
-          })
-        });
-        const payload = await response.json();
-        if (!response.ok) {
-          status.textContent = payload.error || "Query failed.";
+        try {
+          const response = await fetch("/api/query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              dataset_id: activeDatasetId,
+              question: questionValue
+            })
+          });
+          
+          const payload = await response.json();
+          resultSection.classList.remove("hidden");
+
+          if (!response.ok) {
+            status.className = "status error";
+            status.textContent = payload.error || "Analysis failed.";
+            if (payload.generated_code) {
+               toggleCodeBtn.classList.remove("hidden");
+               generatedCode.textContent = payload.generated_code;
+            }
+            return;
+          }
+
+          status.className = "status success";
+          status.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> Analysis complete`;
+
+          if (payload.summary) {
+            summary.textContent = payload.summary;
+            summary.classList.remove("hidden");
+          }
+
+          if (payload.chart_data && payload.chart_data.data) {
+            chartWrapper.classList.remove("hidden");
+            const layout = applyPlotlyDarkTheme(payload.chart_data.layout || {});
+            Plotly.newPlot(chart, payload.chart_data.data, layout, {responsive: true});
+          }
+
+          if (payload.table_data) {
+            tableWrapper.innerHTML = renderTable(payload.table_data);
+          }
+
           if (payload.generated_code) {
-            generatedCode.classList.remove("hidden");
+            toggleCodeBtn.classList.remove("hidden");
             generatedCode.textContent = payload.generated_code;
           }
-          return;
-        }
 
-        status.textContent = "Analysis complete.";
-        summary.textContent = payload.summary;
-        if (payload.chart_data) {
-          Plotly.newPlot(chart, payload.chart_data.data, payload.chart_data.layout || {});
+        } catch (error) {
+          status.className = "status error";
+          status.textContent = "Network error occurred.";
+        } finally {
+          queryBtn.disabled = false;
         }
-        if (payload.table_data) {
-          tableWrapper.innerHTML = renderTable(payload.table_data);
-        }
-        if (payload.generated_code) {
-          generatedCode.classList.remove("hidden");
-          generatedCode.textContent = payload.generated_code;
+      });
+
+      document.getElementById("toggle-code-btn").addEventListener("click", () => {
+        const codeBlock = document.getElementById("generated-code");
+        if (codeBlock.classList.contains("hidden")) {
+          codeBlock.classList.remove("hidden");
+          codeBlock.style.animation = "fadeInUp 0.3s ease-out";
+        } else {
+          codeBlock.classList.add("hidden");
         }
       });
     </script>

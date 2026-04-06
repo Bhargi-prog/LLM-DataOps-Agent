@@ -1,8 +1,33 @@
+# Virtual Environments
 .venv/
+venv/
+ENV/
+env/
+
+# Environment Variables
+.env
+.env.local
+
+# Python Caches
 __pycache__/
+*.py[cod]
+*$py.class
 .pytest_cache/
 pytest-cache-*
-.env
+.coverage
+htmlcov/
+
+# App Specific Directories
 uploads/*
 !uploads/.gitkeep
+app/results/*
+!app/results/.gitkeep
+app/data/*
+!app/data/.gitkeep
+
+# OS / Editor Files
 .codex/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
