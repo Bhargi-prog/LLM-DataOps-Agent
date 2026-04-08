@@ -17,16 +17,12 @@ BLOCKED_NAMES = {
     "globals",
     "locals",
     "vars",
-    "help",
-    "dir",
     "os",
     "sys",
     "subprocess",
     "pathlib",
-    "shutil",
     "socket",
-    "requests",
-    "httpx",
+    "shutil",
 }
 
 ALLOWED_BUILTINS = {
@@ -42,7 +38,6 @@ ALLOWED_BUILTINS = {
     "list": list,
     "max": max,
     "min": min,
-    "print": print,
     "range": range,
     "round": round,
     "set": set,
@@ -58,7 +53,7 @@ class UnsafeCodeError(ValueError):
     pass
 
 
-class SafeAstValidator(ast.NodeVisitor):
+class AstGuard(ast.NodeVisitor):
     blocked_nodes = (
         ast.Import,
         ast.ImportFrom,
@@ -66,16 +61,13 @@ class SafeAstValidator(ast.NodeVisitor):
         ast.AsyncWith,
         ast.Try,
         ast.Raise,
-        ast.Lambda,
         ast.ClassDef,
         ast.FunctionDef,
         ast.AsyncFunctionDef,
+        ast.Delete,
         ast.Global,
         ast.Nonlocal,
-        ast.Delete,
-        ast.Await,
-        ast.Yield,
-        ast.YieldFrom,
+        ast.Lambda,
     )
 
     def visit(self, node: ast.AST) -> Any:
@@ -99,31 +91,35 @@ class SafeAstValidator(ast.NodeVisitor):
 
 
 @dataclass
-class ExecutionArtifacts:
+class ExecutionResult:
     result: Any
-    stdout: str
+    figure: Any
+    locals_snapshot: dict[str, Any]
 
 
-class RestrictedExecutor:
-    def validate(self, code: str) -> ast.AST:
+class SecurePythonExecutor:
+    def validate(self, code: str) -> None:
         try:
             tree = ast.parse(code, mode="exec")
         except SyntaxError as exc:
-            raise UnsafeCodeError(f"Invalid Python syntax: {exc}") from exc
-        SafeAstValidator().visit(tree)
-        return tree
+            raise UnsafeCodeError(f"Invalid syntax: {exc}") from exc
+        AstGuard().visit(tree)
 
-    def execute(self, code: str, dataframe: pd.DataFrame) -> ExecutionArtifacts:
+    def execute(self, code: str, dataframe: pd.DataFrame) -> ExecutionResult:
         self.validate(code)
-        global_scope = {
+        globals_scope = {
             "__builtins__": ALLOWED_BUILTINS,
             "pd": pd,
             "np": np,
             "px": px,
             "df": dataframe.copy(),
         }
-        local_scope: dict[str, Any] = {}
-        exec(compile(code, "<generated-analysis>", "exec"), global_scope, local_scope)
-        if "result" not in local_scope:
-            raise UnsafeCodeError("Generated code must define a `result` variable.")
-        return ExecutionArtifacts(result=local_scope["result"], stdout="")
+        locals_scope: dict[str, Any] = {}
+        exec(compile(code, "<llm-analysis>", "exec"), globals_scope, locals_scope)
+        if "result" not in locals_scope:
+            raise UnsafeCodeError("Generated code must assign a value to `result`.")
+        return ExecutionResult(
+            result=locals_scope["result"],
+            figure=locals_scope.get("fig"),
+            locals_snapshot=locals_scope,
+        )

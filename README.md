@@ -1,37 +1,37 @@
 # AI Data Analyst
 
-Flask-based MVP for a natural-language data analysis assistant that:
+Streamlit-based multi-page AI data analyst web app that:
 
-- accepts CSV and Excel uploads
-- profiles the dataset
-- sends dataset context and a user question to OpenRouter
-- validates generated Python with AST checks
-- executes safe analysis locally against a pandas dataframe
-- returns table, chart, or text results
+- uploads CSV and Excel datasets
+- previews schema, shape, and top rows
+- generates auto insights and suggested questions
+- converts natural-language questions into safe pandas and Plotly code with the OpenAI API
+- validates generated code with AST checks
+- retries failed analysis up to two times with error-aware repair prompts
+- renders business-friendly summaries, analysis notes, tables, and charts in a chat interface
 
 ## Quick Start
 
 ```powershell
-python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-python run.py
+streamlit run app.py
 ```
 
-Then open `http://127.0.0.1:5000`.
+Then open the local Streamlit URL shown in the terminal.
 
 ## Project Layout
 
-- `app/web`: Flask routes and server-rendered UI
-- `app/data`: dataframe loading and profiling
-- `app/llm`: prompt builder and OpenRouter client
-- `app/execution`: AST validation and restricted execution
-- `app/results`: normalized response shaping
-- `tests`: pytest coverage for upload, profiling, executor, and result shaping
+- `ui/`: Streamlit app shell, pages, and visual theme
+- `backend/`: data loading, profiling, insights, and output formatting
+- `agents/`: LLM prompts and analysis orchestration
+- `execution/`: AST validation and restricted Python execution
+- `memory/`: Streamlit session memory for schema, last query, and last result
+- `tests/`: backend and execution tests
 
 ## Notes
 
-- Generated code must assign to `result`.
-- The local executor is intentionally narrow and blocks imports, dunder access, and risky builtins.
-- `OPENROUTER_API_KEY` must be set in `.env` before `/api/query` can call the model.
+- Generated code must assign to `result`, and charts should assign a Plotly figure to `fig`.
+- The secure executor blocks imports, dunder access, file access, `os`, `sys`, and `subprocess`.
+- `OPENAI_API_KEY` must be set in `.env` before the chat page can run model-backed analysis.

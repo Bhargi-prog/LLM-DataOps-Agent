@@ -14,6 +14,7 @@ __pycache__/
 *$py.class
 .pytest_cache/
 pytest-cache-*
+pytest_out.txt
 .coverage
 htmlcov/
 
